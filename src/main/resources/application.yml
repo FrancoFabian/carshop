@@ -1,0 +1,102 @@
+spring:
+  application:
+    name: carshop
+  main:
+    # Flyway must run during startup before Hibernate validation.
+    lazy-initialization: false
+    banner-mode: off
+  datasource:
+    # Single JDBC URI (Neon-compatible): include user/password/ssl params in the URL itself.
+    url: ${SPRING_DATASOURCE_URL}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 15000
+      idle-timeout: 300000
+      max-lifetime: 600000
+      leak-detection-threshold: 30000
+    embedded-database-connection: none
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: '0'
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: native
+  tomcat:
+    threads:
+      max: 10
+      min-spare: 2
+    max-connections: 50
+    accept-count: 10
+    connection-timeout: 5000
+logging:
+  level:
+    root: INFO
+    com.syscom.car.carshop: DEBUG
+    org.flywaydb: INFO
+    org.springframework.boot.autoconfigure.flyway: INFO
+    org.springframework.security: INFO
+    org.hibernate: ERROR
+    org.apache: ERROR
+    com.zaxxer.hikari: ERROR
+  pattern:
+    console: "%d{HH:mm:ss} %-5level %logger{24} - %msg%n"
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+jwt:
+  public:
+    key: ${JWT_PUBLIC_KEY:}
+carshop:
+  security:
+    audience-header-name: X-Client-Id
+    fallback-audience-header-name: X-Client
+  catalog:
+    base-url: ${CATALOG_BASE_URL:http://localhost:8081}
+    graphql-path: ${CATALOG_GRAPHQL_PATH:/graphql}
+    connect-timeout: ${CATALOG_CONNECT_TIMEOUT:5s}
+    read-timeout: ${CATALOG_READ_TIMEOUT:10s}
+  auth:
+    base-url: ${AUTH_BASE_URL:http://localhost:8080}
+    me-path: ${AUTH_ME_PATH:/api/auth/me}
+    connect-timeout: ${AUTH_CONNECT_TIMEOUT:5s}
+    read-timeout: ${AUTH_READ_TIMEOUT:10s}
+  checkout:
+    currency: MXN
+    max-quantity-per-item: 50
+    shipping:
+      base-amount-cents: ${CARSHOP_SHIPPING_BASE_AMOUNT_CENTS:14900}
+      free-threshold-cents: ${CARSHOP_SHIPPING_FREE_THRESHOLD_CENTS:99900}
+    tax:
+      rate-bps: ${CARSHOP_TAX_RATE_BPS:1600}
+  release:
+    channel: ${CARSHOP_RELEASE_CHANNEL:stable}
+    version: ${CARSHOP_RELEASE_VERSION:dev-local}
+    commit: ${CARSHOP_RELEASE_COMMIT:workspace}
+    built-at: ${CARSHOP_RELEASE_BUILT_AT:unknown}
+    source: ${CARSHOP_RELEASE_SOURCE:local-run}
+spring.jmx.enabled: false
+spring.output.ansi.enabled: never
+spring.main.register-shutdown-hook: true
+spring.mvc.async.request-timeout: 30s
+spring.web.resources.cache.period: 1h
+spring.threads.virtual.enabled: true
